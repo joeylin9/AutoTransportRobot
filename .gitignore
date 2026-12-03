@@ -4,3 +4,4 @@ venv/
 env/
 
 yolo_test/images/
+yolo_test/results/
