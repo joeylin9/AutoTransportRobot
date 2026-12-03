@@ -1,0 +1,23 @@
+[
+  {
+    "predictions": {
+      "image": {
+        "width": 720,
+        "height": 1280
+      },
+      "predictions": [
+        {
+          "width": 483.0,
+          "height": 379.0,
+          "x": 361.5,
+          "y": 707.5,
+          "confidence": 0.8901033401489258,
+          "class_id": 0,
+          "class": "Wallet",
+          "detection_id": "8d4717e3-9b4e-451b-9147-2717d2b68c88",
+          "parent_id": "image"
+        }
+      ]
+    }
+  }
+]

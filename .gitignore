@@ -2,3 +2,5 @@
 venv/
 .venv/
 env/
+
+yolo_test/images/
