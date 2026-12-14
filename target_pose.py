@@ -16,8 +16,15 @@ TARGET_POSE = [
     (4, 283),
     (5, 500)
 ]
+EXTENDED_POSE = [
+    (2, 300),
+    (3, 400),
+    (4, 207),
+    (5, 500)
+]
+
 GRIPPER_CLOSED = [
-    (10, 450)
+    (10, 550)
 ]
 GRIPPER_OPEN = [
     (10, 400)
@@ -45,7 +52,7 @@ rospy.sleep(1)
 if pub.get_num_connections() == 0:
     raise RuntimeError("No servo controller connected")
 
-mode = raw_input('Observation Mode(1) or Pickup Mode(2)? ').strip()
+mode = raw_input('Observation (1), Pickup (2), or Drop (3)? ').strip()
 
 if mode  == '1':
     # Move arm to target pose
@@ -67,6 +74,28 @@ elif mode == '2':
 
     # Move arm back to observation pose
     set_servos(pub, 2, OBSERVATION_POSE)
+
+    print("Grasp completed")
+
+elif mode == '3':
+    # extend arm
+    set_servos(pub, 2, EXTENDED_POSE)
     rospy.sleep(2.5)
 
-    print("Grasp completed.")
+    # let go
+    set_servos(pub, 1, GRIPPER_OPEN)
+
+    print("Object dropped")
+
+elif mode == 'open':
+    set_servos(pub, 2, GRIPPER_OPEN)
+
+    print('Opened gripper')
+
+elif mode == 'close':
+    set_servos(pub, 2, GRIPPER_CLOSED)
+
+    print('Closed gripper')
+
+else:
+    print('Input failed. Try again')
