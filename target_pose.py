@@ -3,21 +3,36 @@
 import rospy
 from hiwonder_servo_msgs.msg import MultiRawIdPosDur, RawIdPosDur
 
-OBSERVATION_POSE = [
+ORIGIN_POSE = [
     (2, 665),
     (3, 41),
     (4, 207),
     (5, 500)
 ]
-TARGET_POSE = [
-    (10, 400),
-    (2, 289),
+
+LAYING_POSE = [
+    (2, 287),
     (3, 193),
     (4, 283),
     (5, 500)
 ]
-EXTENDED_POSE = [
+
+STANDING_POSE = [
+    (2, 350),
+    (3, 193),
+    (4, 283),
+    (5, 500)
+]
+
+LAYING_EXTENDED_POSE = [
     (2, 300),
+    (3, 400),
+    (4, 207),
+    (5, 500)
+]
+
+STANDING_EXTENDED_POSE = [
+    (2, 330),
     (3, 400),
     (4, 207),
     (5, 500)
@@ -26,6 +41,7 @@ EXTENDED_POSE = [
 GRIPPER_CLOSED = [
     (10, 550)
 ]
+
 GRIPPER_OPEN = [
     (10, 400)
 ]
@@ -52,20 +68,21 @@ rospy.sleep(1)
 if pub.get_num_connections() == 0:
     raise RuntimeError("No servo controller connected")
 
-mode = raw_input('Observation (1), Pickup (2), or Drop (3)? ').strip()
+options = 'Options:\n(0) Origin Pose\n(1) Laying pickup\n(2) Standing pickup\n(3) Laying Drop\n(4) Standing Drop\n---------\nSelection: '
+mode = raw_input(options).strip()
 
-if mode  == '1':
+if mode  == '0':
     # Move arm to target pose
-    set_servos(pub, 2, OBSERVATION_POSE)
+    set_servos(pub, 2, ORIGIN_POSE)
     rospy.sleep(2.5)
 
     set_servos(pub, 1, GRIPPER_OPEN)
 
-    print('In observation mode')
+    print('\nIn initial position')
 
-elif mode == '2':
-    # Move arm to target pose
-    set_servos(pub, 2, TARGET_POSE)
+elif mode == '1':
+    # Move arm to target laying pose
+    set_servos(pub, 2, LAYING_POSE)
     rospy.sleep(2.5)
 
     # Close gripper after reaching target
@@ -73,29 +90,53 @@ elif mode == '2':
     rospy.sleep(1.5)
 
     # Move arm back to observation pose
-    set_servos(pub, 2, OBSERVATION_POSE)
+    # set_servos(pub, 2, ORIGIN_POSE)
 
-    print("Grasp completed")
+    print("\nGrasp completed")
 
-elif mode == '3':
+elif mode == '2':
+    # Move arm to target standing pose
+    set_servos(pub, 2, STANDING_POSE)
+    rospy.sleep(2.5)
+
+    # Close gripper after reaching target
+    set_servos(pub, 1, GRIPPER_CLOSED)
+    rospy.sleep(1.5)
+
+    # Move arm back to observation pose
+    # set_servos(pub, 2, ORIGIN_POSE)
+
+    print("\nGrasp completed")
+
+elif mode == '3': # For laying drop: Extend arm + Open gripper
     # extend arm
-    set_servos(pub, 2, EXTENDED_POSE)
+    set_servos(pub, 2, LAYING_EXTENDED_POSE)
     rospy.sleep(2.5)
 
     # let go
     set_servos(pub, 1, GRIPPER_OPEN)
 
-    print("Object dropped")
+    print("\nObject dropped")
+
+elif mode == '4': # For standing drop: Extend arm + Open gripper
+    # extend arm
+    set_servos(pub, 2, STANDING_EXTENDED_POSE)
+    rospy.sleep(2.5)
+
+    # let go
+    set_servos(pub, 1, GRIPPER_OPEN)
+
+    print("\nObject dropped")
 
 elif mode == 'open':
     set_servos(pub, 2, GRIPPER_OPEN)
 
-    print('Opened gripper')
+    print('\nOpened gripper')
 
 elif mode == 'close':
     set_servos(pub, 2, GRIPPER_CLOSED)
 
-    print('Closed gripper')
+    print('\nClosed gripper')
 
 else:
-    print('Input failed. Try again')
+    print('\nInput failed. Please try again.')
